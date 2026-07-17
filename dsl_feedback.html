@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quick Question — Diva Systems Lab</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;900&display=swap');
+
+  :root {
+    --navy:      #0d1b2a;
+    --navy-mid:  #1b2e45;
+    --navy-light:#243b55;
+    --gold:      #c9a84c;
+    --gold-light:#f0d485;
+    --cream:     #fdf6e3;
+    --white:     #ffffff;
+    --grey:      #6b7280;
+    --border:    rgba(201,168,76,0.2);
+    --green:     #22c55e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Ambient background glow */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -200px; left: -200px;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* Gold top bar */
+  .top-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+    z-index: 100;
+  }
+
+  .card {
+    background: var(--navy-mid);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px 44px;
+    max-width: 560px;
+    width: 100%;
+    position: relative;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.4);
+  }
+
+  @media (max-width: 600px) {
+    .card { padding: 32px 24px; }
+  }
+
+  /* Brand */
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+
+  .brand-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 8px var(--gold);
+  }
+
+  .brand-name {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  /* Header */
+  .card-header { margin-bottom: 36px; }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.8;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 4vw, 32px);
+    font-weight: 900;
+    line-height: 1.15;
+    color: var(--white);
+    margin-bottom: 14px;
+  }
+
+  .card-title span { color: var(--gold); }
+
+  .card-desc {
+    font-size: 14px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.7;
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 28px 0;
+  }
+
+  /* Form sections */
+  .form-section { margin-bottom: 28px; }
+
+  .question-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+
+  .question-hint {
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 10px;
+    line-height: 1.5;
+    display: block;
+  }
+
+  textarea {
+    width: 100%;
+    background: var(--navy);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 14px;
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.6;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+  }
+
+  textarea::placeholder { color: rgba(255,255,255,0.25); }
+
+  /* Character count */
+  .char-count {
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    text-align: right;
+    margin-top: 4px;
+  }
+
+  /* Star rating for review */
+  .stars {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .star {
+    font-size: 28px;
+    cursor: pointer;
+    color: rgba(255,255,255,0.15);
+    transition: color 0.15s, transform 0.15s;
+    user-select: none;
+    line-height: 1;
+  }
+
+  .star:hover,
+  .star.active { color: var(--gold); }
+
+  .star:hover { transform: scale(1.15); }
+
+  /* Submit button */
+  .submit-btn {
+    width: 100%;
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: 0.3px;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .submit-btn:hover {
+    background: var(--gold-light);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(201,168,76,0.3);
+  }
+
+  .submit-btn:active { transform: translateY(0); }
+  .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  /* Spinner */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(13,27,42,0.3);
+    border-top-color: var(--navy);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .btn-text { transition: opacity 0.2s; }
+
+  /* Error */
+  .error-msg {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #fca5a5;
+    margin-bottom: 14px;
+    display: none;
+  }
+
+  /* ── THANK YOU STATE ── */
+  .thank-you {
+    display: none;
+    text-align: center;
+    padding: 16px 0;
+  }
+
+  .thank-you-icon {
+    width: 72px; height: 72px;
+    background: rgba(34,197,94,0.12);
+    border: 2px solid rgba(34,197,94,0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin: 0 auto 24px;
+    animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .thank-you h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--white);
+    margin-bottom: 10px;
+  }
+
+  .thank-you h2 span { color: var(--gold); }
+
+  .thank-you p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.7;
+    max-width: 380px;
+    margin: 0 auto;
+  }
+
+  .thank-you-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 28px auto;
+    max-width: 200px;
+  }
+
+  .playbook-link {
+    display: inline-block;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+
+  .playbook-link:hover { background: rgba(201,168,76,0.08); }
+
+  /* Footer */
+  .page-footer {
+    margin-top: 28px;
+    text-align: center;
+    font-size: 11px;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 0.5px;
+  }
+
+  .page-footer span { color: rgba(201,168,76,0.5); }
+</style>
+</head>
+<body>
+
+<div class="top-bar"></div>
+
+<div class="card" id="mainCard">
+
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">Diva Systems Lab</span>
+  </div>
+
+  <div class="card-header">
+    <div class="eyebrow">60 seconds</div>
+    <h1 class="card-title" id="cardTitle">Two quick questions<br>from <span>Diva</span></h1>
+    <p class="card-desc" id="cardDesc">You downloaded the Playbook a while back. I'm building the next set of resources and I want them to actually solve the right problems — so I have two questions. No long survey. Just this.</p>
+  </div>
+
+  <div class="error-msg" id="errorMsg"></div>
+
+  <!-- FORM -->
+  <div id="formArea">
+
+    <!-- Question 1: Pain point -->
+    <div class="form-section">
+      <label class="question-label" for="painPoint">
+        What is the one thing you are struggling with most right now — when it comes to building your income, marketing yourself or creating digital products?
+      </label>
+      <span class="question-hint">Be as specific as you want. There are no wrong answers.</span>
+      <textarea
+        id="painPoint"
+        placeholder="e.g. I know what I want to create but I have no idea how to get people to actually see it..."
+        maxlength="600"
+        oninput="updateCount(this, 'count1', 600)"
+      ></textarea>
+      <div class="char-count"><span id="count1">0</span> / 600</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Question 2: Playbook review -->
+    <div class="form-section">
+      <label class="question-label">How would you rate the Wealth Builder's Playbook?</label>
+      <span class="question-hint">Tap a star to rate it.</span>
+      <div class="stars" id="stars">
+        <span class="star" data-val="1" onclick="setRating(1)">★</span>
+        <span class="star" data-val="2" onclick="setRating(2)">★</span>
+        <span class="star" data-val="3" onclick="setRating(3)">★</span>
+        <span class="star" data-val="4" onclick="setRating(4)">★</span>
+        <span class="star" data-val="5" onclick="setRating(5)">★</span>
+      </div>
+
+      <label class="question-label" for="review" style="margin-top:4px; font-weight:500; font-size:13px; color:rgba(255,255,255,0.7);">
+        Anything you want to add about it?
+      </label>
+      <span class="question-hint">Optional — but your words might help someone else decide to grab it.</span>
+      <textarea
+        id="review"
+        placeholder="e.g. The sample portfolios were exactly what I needed — really practical and easy to follow..."
+        maxlength="400"
+        oninput="updateCount(this, 'count2', 400)"
+      ></textarea>
+      <div class="char-count"><span id="count2">0</span> / 400</div>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" onclick="submitForm()">
+      <div class="spinner" id="spinner"></div>
+      <span class="btn-text" id="btnText">Send My Answers</span>
+    </button>
+
+  </div><!-- /formArea -->
+
+  <!-- THANK YOU STATE -->
+  <div class="thank-you" id="thankYou">
+    <div class="thank-you-icon">✓</div>
+    <h2>Thank you, <span id="thankName"></span></h2>
+    <p>Your answers go straight to Diva. This is exactly the kind of input that shapes what gets built next. Really appreciate you taking the time.</p>
+    <div class="thank-you-divider"></div>
+    <p style="margin-bottom: 16px; font-size:13px;">Haven't shared the Playbook yet?</p>
+    <a href="https://forms.gle/rsCTg5hoTaoqsENU7" class="playbook-link">Get someone else a free copy</a>
+  </div>
+
+</div><!-- /card -->
+
+<div class="page-footer">
+  Built by <span>Diva Systems Lab</span> &nbsp;•&nbsp; Your response is used only to improve DSL resources
+</div>
+
+<script>
+  var selectedRating = 0;
+
+  // Personalise page with name from URL on load
+  function getNameFromUrl() {
+    var params = new URLSearchParams(window.location.search);
+    return params.get('name') || '';
+  }
+
+  (function personalise() {
+    var name = getNameFromUrl();
+    if (!name) return;
+
+    // Update title to greet by name
+    var title = document.getElementById('cardTitle');
+    if (title) {
+      title.innerHTML = 'Hi <span>' + name + '</span>,<br>two quick questions from Diva';
+    }
+
+    // Update description
+    var desc = document.getElementById('cardDesc');
+    if (desc) {
+      desc.textContent = "You downloaded the Playbook a while back. I'm building the next set of resources and I want to make sure I'm solving the right problems. Two questions. No long survey. Just this.";
+    }
+
+    // Pre-fill thank you name
+    var thankName = document.getElementById('thankName');
+    if (thankName) thankName.textContent = name;
+  })();
+
+  function updateCount(el, countId, max) {
+    document.getElementById(countId).textContent = el.value.length;
+  }
+
+  function setRating(val) {
+    selectedRating = val;
+    var stars = document.querySelectorAll('.star');
+    stars.forEach(function(s) {
+      s.classList.toggle('active', parseInt(s.dataset.val) <= val);
+    });
+  }
+
+  async function submitForm() {
+    var painPoint = document.getElementById('painPoint').value.trim();
+    var review    = document.getElementById('review').value.trim();
+    var errorMsg  = document.getElementById('errorMsg');
+    errorMsg.style.display = 'none';
+
+    if (!painPoint) {
+      errorMsg.textContent = 'Please answer the first question before submitting.';
+      errorMsg.style.display = 'block';
+      document.getElementById('painPoint').focus();
+      return;
+    }
+
+    var btn     = document.getElementById('submitBtn');
+    var spinner = document.getElementById('spinner');
+    var btnText = document.getElementById('btnText');
+
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    btnText.textContent = 'Sending...';
+
+    // ── POST to your Apps Script Web App ──
+    // Replace the URL below with your deployed Apps Script Web App URL
+    var WEB_APP_URL = 'YOUR_WEB_APP_URL_HERE';
+
+    var name = getNameFromUrl();
+
+    try {
+      await fetch(WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name,
+          painPoint: painPoint,
+          rating: selectedRating,
+          review: review,
+          submittedAt: new Date().toISOString()
+        })
+      });
+    } catch(e) {
+      // no-cors won't throw — this is a safety net
+    }
+
+    // Show thank you
+    document.getElementById('formArea').style.display = 'none';
+    var ty = document.getElementById('thankYou');
+    ty.style.display = 'block';
+    document.getElementById('thankName').textContent = name !== 'you' ? name : 'you';
+  }
+</script>
+
+</body>
+</html>
